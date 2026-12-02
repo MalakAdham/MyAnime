@@ -204,7 +204,8 @@ Features:
 
 ---
 
-# Part C — Navigation
+
+# Part C — Navigation and State Management
 
 ## 1. context.go()
 
@@ -230,15 +231,40 @@ The previous route remains in the navigation stack.
 
 ## 5. Navigation Testing
 
-Navigation was tested through the application, and the console logs were checked.
+### Question 1: Why was the Home heart updated in Test 1?
 
-Recorded Home `initState()` counts:
-- 4 calls during the first test.
-- 7 calls after the additional navigation test.
+When `context.go("/fav")` was used, the navigation stack was replaced.
+Returning with `context.go("/home")` created a new Home page.
+Its `initState()` ran again, and the favorites were loaded again.
+The console showed 4 Home `initState()` calls during the first test.
 
-These logs helped observe how navigation affects page creation and lifecycle behavior.
+### Question 2: Why was the Home heart still filled in Test 2?
 
----
+`context.push("/fav")` kept the existing Home page in the navigation stack.
+After removing the anime from Favourites and returning with `context.pop()`, Home was not recreated.
+Its old local state remained, so the heart still appeared filled.
+The console showed 7 Home `initState()` calls after the additional navigation test.
+
+### Question 3: Which screen had the correct favorites?
+
+The Favourites screen showed the correct updated favorites because the anime had been removed there.
+The Home screen showed an old copy of the favorites because its local state had not been refreshed.
+This demonstrates how two screens can display different copies of the same data.
+
+### Question 4: How can Test 2 be fixed?
+
+One solution is to reload the favorites when returning from the Favourites page.
+Another solution is to return a result or use a callback to notify Home that the favorites changed.
+Home can then update its state using `setState()` or reload the data.
+This works, but requires manually coordinating updates between screens.
+
+### Question 5: Would this solution work well with 10 screens?
+
+It would become difficult to maintain.
+Every screen displaying favorites would need to be notified and updated correctly.
+Adding more screens would require more callbacks, reloads, and coordination.
+A shared state solution would be more suitable for a larger application.
+
 
 
 # Screenshots
