@@ -28,6 +28,7 @@ class _HomePageState extends State<HomePage> {
   String? _errorMessage;
   String _currentQuery = '';
 
+  bool _showUpcoming = false;
   bool _isLoading = false;
   bool _isInitialLoading = true;
   bool _hasNext = true;
@@ -75,6 +76,20 @@ class _HomePageState extends State<HomePage> {
     await _loadFirstPage();
   }
 
+  Future<void> _changeAnimeType(bool showUpcoming) async {
+    if (_showUpcoming == showUpcoming) return;
+
+    setState(() {
+      _showUpcoming = showUpcoming;
+      animes.clear();
+      _nextUrl = null;
+      _hasNext = true;
+      _errorMessage = null;
+    });
+
+    await _loadFirstPage();
+  }
+
   Future<void> _loadFirstPage() async {
     final requestGeneration = ++_requestGeneration;
 
@@ -85,9 +100,12 @@ class _HomePageState extends State<HomePage> {
     });
 
     try {
-      final page = _currentQuery.isEmpty
-          ? await AnimeService.getAllData(offset: 0)
-          : await AnimeService.searchAnime(query: _currentQuery);
+      final page = _currentQuery.isNotEmpty
+          ? await AnimeService.searchAnime(query: _currentQuery)
+          : await AnimeService.getAllData(
+              offset: 0,
+              status: _showUpcoming ? 'upcoming' : null,
+            );
 
       if (!mounted || requestGeneration != _requestGeneration) {
         return;
@@ -265,6 +283,31 @@ class _HomePageState extends State<HomePage> {
               ),
             ),
           ),
+
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            child: SegmentedButton<bool>(
+              segments: const [
+                ButtonSegment<bool>(
+                  value: false,
+                  label: Text('All Anime'),
+                  icon: Icon(Icons.movie),
+                ),
+                ButtonSegment<bool>(
+                  value: true,
+                  label: Text('Upcoming'),
+                  icon: Icon(Icons.upcoming),
+                ),
+              ],
+              selected: {_showUpcoming},
+              onSelectionChanged: (selection) {
+                _changeAnimeType(selection.first);
+              },
+            ),
+          ),
+
+          const SizedBox(height: 8),
+
           Expanded(
             child: RefreshIndicator(
               onRefresh: _refresh,
@@ -319,6 +362,7 @@ class _HomePageState extends State<HomePage> {
                         ),
                       ),
                     ),
+
                   if (_isLoading && animes.isNotEmpty)
                     const SliverToBoxAdapter(
                       child: Padding(

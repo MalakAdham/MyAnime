@@ -27,6 +27,7 @@ class AnimeService {
   static Future<AnimePage> getAllData({
     int offset = 0,
     String? nextUrl,
+    String? status,
   }) async {
     try {
       late Response response;
@@ -39,6 +40,9 @@ class AnimeService {
           queryParameters: {
             ...nextUri.queryParameters,
             'fields[anime]': animeFields,
+            ...?status == null
+                ? null
+                : {'filter[status]': status},
           },
         );
 
@@ -50,6 +54,9 @@ class AnimeService {
             'page[limit]': pageSize,
             'page[offset]': offset,
             'fields[anime]': animeFields,
+            ...?status == null
+                ? null
+                : {'filter[status]': status},
           },
         );
       }
