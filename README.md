@@ -1,4 +1,4 @@
-# MyAnime – Flutter Course Section 6–7
+# MyAnime 
 
 ## Project Overview
 
