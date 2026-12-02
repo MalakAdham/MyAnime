@@ -251,7 +251,7 @@ The following screenshots demonstrate the application's main screens and functio
 
 A screen recording demonstrating the required application scenarios:
 
-**[MyAnime Demo Video](https://drive.google.com/file/d/1zJg26TI5ejgfCKXy7pizJM8oCtKtvA_M/view?usp=sharing)**
+**[MyAnime Demo Video](https://drive.google.com/file/d/1zJg26TI5ejgfCKXy7pizJM8oCtKtvA_M/view?usp=drivesdk)**
 
 The video demonstrates:
 1. No internet connection, error message, and Retry.
