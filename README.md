@@ -205,67 +205,27 @@ Features:
 ---
 
 
-# Part C — Navigation and State Management
+## Part C: Navigation and State Management
 
-## 1. context.go()
+### Question 1: Why did the Home heart update in Test 1, and what happened in the console?
 
-`context.go()` navigates to a new route and replaces the current navigation stack.
+Using `context.go("/fav")` replaces the current route. When returning with `context.go("/home")`, a new Home page is created, so its `initState()` runs again. The console prints `Home: initState` again.
 
-It is useful when switching between main application screens or redirecting users after authentication.
+### Question 2: Why did the Home heart remain filled in Test 2, and what happened in the console?
 
-## 2. context.push()
+With the current implementation, the Home heart should update instead of remaining filled. Although `context.push("/fav")` keeps the Home page mounted, each `AnimeCard` listens to `favoritesController`. When a favorite is removed, `notifyListeners()` triggers `setState()` and updates the heart. Home's `initState()` does not run again when returning with `context.pop()`.
 
-`context.push()` adds a new route on top of the current route.
+### Question 3: Which screen showed the correct favorites, and which showed an old copy?
 
-The previous route remains in the navigation stack.
+Both screens should show the updated favorite state. The Favourites page listens to `favoritesController` and removes the unfavorited anime from its list. The Home page's `AnimeCard` widgets also listen to the controller and update their hearts. Therefore, neither screen should show an outdated favorite state.
 
-## 3. context.pop()
+### Question 4: How could Test 2 be fixed using setState, a callback, or reloading? What would be difficult or ugly?
 
-`context.pop()` removes the current route and returns to the previous route.
+If the Home page did not listen to favorite changes, it could reload the favorites when returning from the Favourites page, or receive an update through a callback. However, this would require manually managing communication between pages. A shared `ChangeNotifier` provides a cleaner solution because interested widgets can listen to the same controller.
 
-## 4. Difference Between go and push
+### Question 5: Would the same fix scale to 10 screens? Why?
 
-- `go()` replaces the current navigation location.
-- `push()` adds another route to the navigation stack.
-- `pop()` returns to the previous route.
-
-## 5. Navigation Testing
-
-### Question 1: Why was the Home heart updated in Test 1?
-
-When `context.go("/fav")` was used, the navigation stack was replaced.
-Returning with `context.go("/home")` created a new Home page.
-Its `initState()` ran again, and the favorites were loaded again.
-The console showed 4 Home `initState()` calls during the first test.
-
-### Question 2: Why was the Home heart still filled in Test 2?
-
-`context.push("/fav")` kept the existing Home page in the navigation stack.
-After removing the anime from Favourites and returning with `context.pop()`, Home was not recreated.
-Its old local state remained, so the heart still appeared filled.
-The console showed 7 Home `initState()` calls after the additional navigation test.
-
-### Question 3: Which screen had the correct favorites?
-
-The Favourites screen showed the correct updated favorites because the anime had been removed there.
-The Home screen showed an old copy of the favorites because its local state had not been refreshed.
-This demonstrates how two screens can display different copies of the same data.
-
-### Question 4: How can Test 2 be fixed?
-
-One solution is to reload the favorites when returning from the Favourites page.
-Another solution is to return a result or use a callback to notify Home that the favorites changed.
-Home can then update its state using `setState()` or reload the data.
-This works, but requires manually coordinating updates between screens.
-
-### Question 5: Would this solution work well with 10 screens?
-
-It would become difficult to maintain.
-Every screen displaying favorites would need to be notified and updated correctly.
-Adding more screens would require more callbacks, reloads, and coordination.
-A shared state solution would be more suitable for a larger application.
-
-
+Yes. A shared `ChangeNotifier` scales better than passing callbacks between many screens. Any screen or widget that listens to the controller can update when the favorites change, without requiring direct communication between all screens.
 
 # Screenshots
 
