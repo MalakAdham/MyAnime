@@ -1,135 +1,315 @@
-# MyAnime 
+# MyAnime 🎌
+
+A Flutter anime application built using the Kitsu API. The app allows users to browse anime, search for titles, manage personal favorites, and create separate user accounts.
 
 ## Project Overview
 
-MyAnime is a Flutter application that uses the Kitsu API to browse, search, and save anime favorites. It supports user registration, login, logout, and separate favorites for each account.
+MyAnime is a Flutter application developed as part of the Flutter course assignment.
 
-## Part A – API and Release Build
+The application demonstrates:
+- REST API integration using Dio.
+- Null-safe JSON parsing and data models.
+- API error handling.
+- Pagination and infinite scrolling.
+- Anime search and filtering.
+- User authentication and persistent local storage.
+- User-specific favorites.
+- Navigation using GoRouter.
 
-- **A1 – Anime Model:** Implemented a null-safe Anime model with fallback values for missing ratings (`N/A`), images (placeholder), and descriptions (`No description`). Malformed anime records are skipped instead of crashing the application. The average rating is stored as a String, and the episode count is numeric.
-- **A2 – API Error Handling:** Centralized API error handling using the first error detail returned by the API (`errors[0].detail`). HTTP 400 and 406 errors are handled with clear messages. The page-size validation was tested using `page[limit]=25`.
-- **A3 – Shared Dio Client:** All API services use one shared Dio client configured with the Kitsu API base URL, connection/receive timeouts, and JSON:API headers.
-- **A4 – Sparse Fieldsets:** API requests specify the required anime fields using `fields[anime]`. Anime titles use `canonicalTitle` instead of `slug`.
-- **A5 – Pagination:** The application loads 20 anime per page, follows `links.next`, prevents duplicate in-flight requests, and stops when there is no next link. It displays a loading indicator while fetching more results and supports pull-to-refresh and retry after pagination errors.
-- **A6 – Release Build:** Successfully generated the Android release APK using `flutter build apk --release`.
+## Technologies Used
 
-### A6 – Build Notes
+- Flutter & Dart
+- Dio
+- Kitsu REST API
+- SharedPreferences
+- GoRouter
 
-The first release build failed because the C: drive ran out of disk space. Gradle cache transformation files and Flutter build files were cleaned, and dependencies were restored. The release build then completed successfully.
+---
 
-APK output:
+# Part A — API Integration and Data Handling
+
+## A1. Null-Safe Anime Model
+
+The Anime model safely handles missing or null API values.
+
+Fallback values:
+- Missing title: `N/A`
+- Missing description: `No description`
+- Missing rating: `N/A`
+- Missing image: A placeholder image is displayed.
+- Missing episode count: `null`
+
+The model also uses the correct data types:
+- `averageRating` is stored as a `String`.
+- `episodeCount` is stored as an `int?`.
+
+Malformed anime items are skipped instead of crashing the application.
+
+## A2. API Error Handling
+
+A custom `ApiException` class is used to translate Dio errors into clear messages.
+
+The application handles:
+- No internet connection.
+- Connection timeout.
+- Bad HTTP responses.
+- Unexpected response formats.
+- Server errors.
+
+For API errors, the application reads the error details from:
+
+`errors[0].detail`
+
+For example, requesting 25 items using:
+
+`page[limit]=25`
+
+returns the API error:
+
+`Limit exceeds maximum page size of 20.`
+
+The application handles this response without crashing.
+
+## A3. Single Dio Client
+
+The application uses one shared Dio client through `ApiClient`.
+
+This keeps the API configuration in one place, including:
+- Base URL.
+- Connection timeout.
+- Send timeout.
+- Receive timeout.
+- Request headers.
+
+All API requests use the same configured client.
+
+## A4. Sparse Fieldsets
+
+The application uses:
+
+`fields[anime]`
+
+to request only the anime attributes needed by the application.
+
+The requested fields include:
+- `canonicalTitle`
+- `synopsis`
+- `averageRating`
+- `episodeCount`
+- `coverImage`
+- `posterImage`
+
+This reduces unnecessary response data.
+
+## A5. Pagination
+
+Pagination is implemented using the API's `links.next` value.
+
+Features include:
+- Maximum page size of 20 items.
+- Loading additional anime when scrolling.
+- Preventing duplicate pagination requests.
+- Stopping when no next page is available.
+- Showing a loading indicator while fetching more data.
+- Pull-to-refresh.
+- Retry support when loading a later page fails.
+
+The application uses the API-provided next URL to retrieve subsequent pages.
+
+## Upcoming Anime
+
+The application supports filtering upcoming anime using:
+
+`filter[status]=upcoming`
+
+The user can switch between:
+- All Anime
+- Upcoming
+
+The same null-safe model and fallback handling are used for upcoming anime.
+
+## A6. Release APK
+
+The release APK was successfully generated using:
+
+`flutter build apk --release`
+
+Output location:
 
 `build/app/outputs/flutter-apk/app-release.apk`
 
-The earlier Flutter debug run on Chrome did not require generating an Android release APK. Building an Android APK requires the Android build tools and sufficient disk space.
+### Problem and Solution
 
-## Part B – Features
+During the release build process, the build initially encountered a storage-space problem because the available space on the C: drive was insufficient.
 
-### B1 – Authentication
+The issue was resolved by freeing disk space and running the release build again.
 
-- Login and signup pages with username and password validation.
+The release APK was generated successfully afterward.
+
+The application could run in Debug mode, but generating a Release APK required additional build resources and storage.
+
+---
+
+# Part B — Application Features
+
+The application contains three main screens:
+
+1. Login
+2. Home
+3. Favourites
+
+## B1. Authentication
+
+The application supports:
+- User registration.
+- User login.
+- User logout.
+- Input validation.
 - Multiple user accounts.
-- Persistent login sessions using `shared_preferences`.
-- Logout functionality and GoRouter authentication redirects.
-- The application displays the required feedback messages:
-  - `Wrong username or password`
-  - `Username already exists`
-  - `Account created`
+- Persistent login using SharedPreferences.
+- Navigation redirects using GoRouter.
 
-### B2 – Search
+Each account has its own favorites.
 
-- Anime search uses the Kitsu API `filter[text]` parameter.
-- Search returns matching anime.
-- When no matches are found, the application displays the required no-results message.
-- Clearing the search restores the normal anime list.
+Example validation messages:
+- `Username already exists`
+- `Wrong username or password`
+- `Account created`
 
-### B3 – Favorites
+## B2. Search
 
-- Users can add and remove anime using the heart icon.
-- Favorite anime IDs are stored separately for each user.
-- Favorite anime are fetched from the API in one request using `filter[id]`.
-- Removing a favorite updates the UI immediately.
-- An empty favorites list displays `No favourites yet`.
-- Drawer navigation provides access to Home and Favorites.
+The Home screen includes anime search functionality.
 
-**Security note:** Passwords are stored locally in plain text for this educational assignment only. This is not suitable for production applications.
+Search requests use:
 
-## Part C – Navigation and State
+`filter[text]`
 
-Both Home and Favorites use normal GoRoute routes. No ShellRoute is used.
+Features:
+- Search for anime by title.
+- Display matching results.
+- Show a No Results message when nothing matches.
+- Clear the search field to return to the full anime list.
 
-The Home page includes:
+## B3. Favorites
 
-`debugPrint("Home: initState");`
+Users can add and remove anime from their favorites.
 
-### Test 1 – context.go()
+Features:
+- Favorites are stored separately for each user.
+- Favorite anime IDs are saved locally.
+- All favorite anime are loaded using a single API request.
+- Users can remove favorites immediately.
+- An empty state is displayed when there are no favorites.
+- The Drawer provides navigation between Home and Favourites.
 
-I opened Favorites from Home, removed an anime from Favorites, and returned to Home using `context.go('/home')`.
+---
 
-**1. Did the heart update on Home? Why? What did the console show?**
+# Part C — Navigation
 
-Yes. The heart was removed from Home as well. The shared FavoritesController notifies listening widgets when the favorites list changes. The console displayed `Home: initState` messages during the navigation and app run. Four occurrences were observed in total during this test run.
+## 1. context.go()
 
-### Test 2 – context.push()
+`context.go()` navigates to a new route and replaces the current navigation stack.
 
-I opened Favorites using `context.push('/fav')`, removed an anime from Favorites, and returned using `context.pop()`.
+It is useful when switching between main application screens or redirecting users after authentication.
 
-**2. Was the heart still filled after returning to Home? Why? What did the console show?**
+## 2. context.push()
 
-No. The heart remained removed after returning to Home. With push/pop, the previous Home page can remain mounted underneath Favorites. Its listener to the shared FavoritesController allows it to receive the favorites update. The console displayed `Home: initState` messages during the run. Seven occurrences were observed in total during this test run.
+`context.push()` adds a new route on top of the current route.
 
-**3. Which screen was correct, and which one was an old copy?**
+The previous route remains in the navigation stack.
 
-The Favorites screen showed the updated favorites list. In the push/pop test, the Home screen underneath was the previously mounted page, rather than necessarily a newly created Home page. However, it displayed the correct updated heart state because it listened to the shared controller.
+## 3. context.pop()
 
-**4. How could the problem be fixed using setState, callbacks, or reloading data? What was difficult or ugly about this solution?**
+`context.pop()` removes the current route and returns to the previous route.
 
-The screen could be updated manually using setState, passing callbacks between screens, or reloading favorites whenever the user returns. These approaches require manually coordinating updates between pages and can make the code harder to maintain.
+## 4. Difference Between go and push
 
-**5. Would this solution scale to 10 screens?**
+- `go()` replaces the current navigation location.
+- `push()` adds another route to the navigation stack.
+- `pop()` returns to the previous route.
 
-Manual callbacks and reloading would become difficult to maintain across many screens. A shared state management solution is more suitable because multiple screens can listen to the same source of truth.
+## 5. Navigation Testing
 
-## Screenshots
+Navigation was tested through the application, and the console logs were checked.
 
-### Home Page
+Recorded Home `initState()` counts:
+- 4 calls during the first test.
+- 7 calls after the additional navigation test.
 
-![Home](Screenshots/home.png)
+These logs helped observe how navigation affects page creation and lifecycle behavior.
 
-### Search Results
+---
 
-![Search](Screenshots/search.png)
+# Screenshots
 
-### No Results
+The following screenshots demonstrate the application's main screens and functionality.
 
-![No Results](Screenshots/no_results.png)
+| Screen | Screenshot |
+|---|---|
+| Home | `screenshots/home.png` |
+| Search | `screenshots/search.png` |
+| No Results | `screenshots/no_results.png` |
+| Favourites | `screenshots/favorites.png` |
+| Login | `screenshots/login.png` |
 
-### Favorites
+## Demo Video
 
-![Favorites](Screenshots/favorites.png)
+A screen recording demonstrating the required application scenarios:
 
-### Login
+**[MyAnime Demo Video](https://drive.google.com/file/d/1zJg26TI5ejgfCKXy7pizJM8oCtKtvA_M/view?usp=sharing)**
 
-![Login](Screenshots/login.png)
+The video demonstrates:
+1. No internet connection, error message, and Retry.
+2. Upcoming anime loading and fallback handling.
+3. Searching for an anime with no results.
+4. Two different accounts with separate favorites.
 
-## Video Demonstration
+---
 
-The video demonstration should cover:
+# How to Run the Project
 
-1. Turning off the internet, showing the connection error, pressing Retry, and restoring the connection.
-2. Upcoming anime and fallback behavior for missing data, without crashing the application.
-3. Searching for anime and displaying the no-results message.
-4. Logging in with two different accounts and demonstrating that each account has its own favorites.
+Make sure Flutter and Dart are installed.
 
-## Run the Project
+Clone the repository:
+
+```bash
+git clone https://github.com/MalakAdham/MyAnime.git
+```
+
+Open the project directory:
+
+```bash
+cd MyAnime
+```
+
+Install dependencies:
 
 ```bash
 flutter pub get
+```
+
+Run the application:
+
+```bash
 flutter run
 ```
 
-## Build Release APK
+To check the code:
+
+```bash
+flutter analyze
+```
+
+To build the release APK:
 
 ```bash
 flutter build apk --release
 ```
+
+---
+
+# Repository
+
+GitHub: https://github.com/MalakAdham/MyAnime
+
+**Developed using Flutter and Dart.**
