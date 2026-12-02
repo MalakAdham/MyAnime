@@ -240,17 +240,26 @@ These logs helped observe how navigation affects page creation and lifecycle beh
 
 ---
 
+
 # Screenshots
 
 The following screenshots demonstrate the application's main screens and functionality.
 
-| Screen | Screenshot |
-|---|---|
-| Home | `screenshots/home.png` |
-| Search | `screenshots/search.png` |
-| No Results | `screenshots/no_results.png` |
-| Favourites | `screenshots/favorites.png` |
-| Login | `screenshots/login.png` |
+## Home
+![Home](Screenshots/home.png)
+
+## Search
+![Search](Screenshots/search.png)
+
+## No Results
+![No Results](Screenshots/no_results.png)
+
+## Favourites
+![Favourites](Screenshots/favorites.png)
+
+## Login
+![Login](Screenshots/login.png)
+
 
 ## Demo Video
 
