@@ -128,28 +128,33 @@ The user can switch between:
 
 The same null-safe model and fallback handling are used for upcoming anime.
 
-## A6. Release APK
+### A6. Release APK
 
-The release APK was successfully generated using:
+The release APK was generated using:
 
-`flutter build apk --release`
+```bash
+flutter build apk --release
+```
 
 Output location:
 
 `build/app/outputs/flutter-apk/app-release.apk`
 
-### Problem and Solution
+**Problem and Solution**
 
-During the release build process, the build initially encountered a storage-space problem because the available space on the C: drive was insufficient.
+The `INTERNET` permission was missing from the main Android manifest:
 
-The issue was resolved by freeing disk space and running the release build again.
+`android/app/src/main/AndroidManifest.xml`
 
-The release APK was generated successfully afterward.
+The Debug build worked because Flutter's debug manifest provides the INTERNET permission during manifest merging. However, the main manifest did not declare this permission, so it needed to be added to ensure internet access in the Release build.
 
-The application could run in Debug mode, but generating a Release APK required additional build resources and storage.
+The following permission was added directly inside the main `manifest` element, before the `application` element:
 
----
+```xml
+<uses-permission android:name="android.permission.INTERNET" />
+```
 
+This ensures that the Release build has the required permission to access the internet.
 # Part B — Application Features
 
 The application contains three main screens:
